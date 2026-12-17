@@ -1,0 +1,47 @@
+import os
+import telebot
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
+
+TOKEN = os.getenv("BOT_TOKEN")
+OWNER_ID = 9157634966
+
+bot = telebot.TeleBot(TOKEN)
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    keyboard = InlineKeyboardMarkup()
+    keyboard.add(InlineKeyboardButton("✨ FITUR BOT", callback_data="fitur"))
+    keyboard.add(InlineKeyboardButton("👑 OWNER PANEL", callback_data="owner"))
+
+    bot.send_message(
+        message.chat.id,
+        "🌌 REY MARKET COSMIC 🌌\n\n"
+        "Selamat datang!\n"
+        "Bot layanan REY MARKET siap digunakan.",
+        reply_markup=keyboard
+    )
+
+@bot.callback_query_handler(func=lambda call: True)
+def callback(call):
+    if call.data == "fitur":
+        bot.answer_callback_query(call.id)
+        bot.send_message(call.message.chat.id,
+            "✨ DAFTAR FITUR\n\n"
+            "• Bind Plat — 75K\n"
+            "• CE Email — 50K\n"
+            "• Cek Dev — GRATIS\n"
+            "• Swap Plat — 10K\n"
+            "• Swap Dev ID 1H — 10K\n"
+            "• Lock Dev 1 Bulan — 30K\n"
+            "• Tambah Slot — 10K"
+        )
+
+    elif call.data == "owner":
+        if call.from_user.id == OWNER_ID:
+            bot.answer_callback_query(call.id)
+            bot.send_message(call.message.chat.id,
+                "👑 OWNER PANEL\n\nSelamat datang, Owner REY!")
+        else:
+            bot.answer_callback_query(call.id, "Khusus Owner!", show_alert=True)
+
+bot.infinity_polling()
